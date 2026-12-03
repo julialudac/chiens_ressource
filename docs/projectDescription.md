@@ -1,0 +1,101 @@
+Ce document décrit la vision fonctionnelle et métier du projet. Il n'est pas une spécification technique exhaustive ni une instruction d'implémentation immédiate.
+
+Je vais également fournir des images de référence pour illustrer certaines idées d'interface et d'expérience utilisateur.
+
+Ne commence pas immédiatement à coder. Nous allons procéder progressivement, en définissant un MVP, puis en implémentant les fonctionnalités par petites étapes.
+
+Tu peux me proposer des améliorations fonctionnelles ou techniques, lever des ambiguïtés, mais distingue clairement les éléments que j'ai demandés de tes propres suggestions.
+
+Respecte mes choix techniques et mes conventions de développement. En cas de doute important, demande-moi confirmation plutôt que de prendre une décision structurante arbitraire.
+
+
+## But du programme et features
+### Read
+Avoir un dashboard qui me permet de lister les binômes ressources avec qui je peux me promener et éventuellement qui pourront aider pour certains cas clients.
+Je pense, pour l'affichage, avoir le style du Pokédex (mais sans numéro lol) pour une navigation plus facile. Et à la place des types affichés on a les caractères affichés lol en-dessous de chaque carte. Chaque caractère peut lui être associé une couleur au hasard ou déterminé. Pour les autres attributs que le nom de l'humain, du chien et leur type, ils seront visibles en cliquant sur la carte.
+Il y aura, tout comme pour un Pokédex une barre de recherche, et on pourra filtrer par attribut.
+Ce serait possible d'exporter les données sous forme d'Excel, ou d'en importer
+### Write, delete, update
+Il y aura des possibilités d'ajouter, modifier ou supprimer un binôme. 
+On ajoute avec un bouton, et on supprime/modifie en allant sur la carte du binôme.
+
+
+## Des attributs pour chaque binôme
+- nom de l'humain : string
+- nom du chien : string
+- sexe du chien : F/M
+- stérilisé ? : bool
+- race du chien : string
+- caractère du chien : string[]
+- problématiques : string[]
+- age du chien ? : number
+- numéro de téléphone : string
+- date de rencontre ? : string
+- contexte de rencontre ? : string
+- ville : string
+- véhiculé : bool
+- disponibilités ? : string[] // peut être amélioré plus tard
+- plus tard : image du chien qui sera l'image de la carte 
+- tutoiement : bool
+Attributs à ordonner dans un ordre pertinent.
+Quand on est sur le dashboard principal qui contient toutes les cartes de binômes, chaque carte a comme titre [nom de l'humain] & [nom du chien], éventuellement une image du chien, puis en-dessous les caractères du chien.
+
+
+## Caractères et problématiques
+non exhaustif
+Les couleurs générées au hasard peuvent être stockées dans la base de données en même temps que les caractères ou problématiques auxquels elles sont associées. Cela pourrait être sous format RGB ou hexa.
+### Caractères
+- calme
+- indépendant
+- joueur avec l'homme
+- joueur avec les chiens +
+- joueur avec les chiens +++
+- excité
+- actif
+- soumis
+- dominant (orange)
+- proche de l'homme
+- bien codé (vert)
+- a du répondant
+- gourmand
+- sociable (vert)
+### Problématiques
+- harceleur
+- réactif (rouge)
+- agressif chiens (rouge)
+- agressif humains (rouge)
+- agressif mâles entiers
+- agressif femelles
+- réactif chiens
+- craintif (bleu foncé)
+
+
+## Plus tard : un chatbot qui permettra diverses actions et des actions successives
+- actions de read comme afficher des binômes d'après des critères écrits en texte plutôt qu'utiliser les filtres
+- actions pour suggérer un ou des messages à dire au/aux binôme(s) à contacter : demander les disponibilités ou proposer des dates, horaires ou lieux en fonction de ce que l'utilisateur choisit, après avoir dit l'objectif principal de la balade (balade avec un chien que je promène, balade pour aider un chien etc)
+En gros, le chatbot pourra répondre, puis suggérer quoi faire après ainsi que des options tout en laissant la main à l'utilisateur de choisir ce qu'il veut.
+
+
+## Détails techniques du projet
+
+Le programme est sous forme de SaaS local.
+
+### Méthode 
+- appliquer le clean code et tout ce qui va avec : TDD, SoC, etc dès que c'est possible
+- faire un commit à chaque petite implémentation ajoutée. Demander en cas de doute.
+- Les noms des commit seront de la forme [type de commit] : implémentation. Ils seront faits en anglais. Exemple : "feat: Implement add a new pair". Types de commit possibles: feat, fix, doc.
+- documenter des choix techniques quand c'est nécessaire.
+
+### Stack
+- backend : FastAPI. Python typé
+- frontend : Typescript + React
+- DB : SQLite. Car le SGBD est meilleur pour gérer les relations. Même si on sacrifie la possibilité de facilement modifier des données à la main sans passer par le logiciel ou des manip techniques. On peut documenter ce choix dans un .md. Quand Docker sera utilisé, on pourra utiliser un Postgre.
+- dans un premier temps sans Docker, dans un 2e temps permettre l'utilisation de Docker
+
+## Lien avec des fichiers Excel
+Les données réelles sont stockées dans une base de données SGBD comme vu dans la partie Stack.
+Nous n'exluons néanmoins pas un moyen pour manipuler les données sans avoir à toucher au programme que cela soit pour importer ou exporter un fichier excel.
+
+Dans un premier temps, on est content d'importer un fichier excel pour mettre à jour quitte à écraser les données existantes, et d'exporter toutes les données dans un ficher excel.
+
+Concernant les photos de chiens, je pense il y aurait une solution pour les stocker dans un fichier local près du fichier excel.
