@@ -7,7 +7,7 @@ from sqlmodel import Session
 
 from api.database import create_db_and_tables, get_session
 from api.models import Pair
-from api.repositories import add_pair
+from api.repositories import add_pair, list_pairs
 from api.schemas import PairBase, PairPublic
 
 
@@ -32,3 +32,8 @@ SessionDep = Annotated[Session, Depends(get_session)]
 def create_pair(pair_in: PairBase, session: SessionDep) -> PairPublic:
     pair = Pair.model_validate(pair_in)
     return PairPublic.model_validate(add_pair(session, pair))
+
+
+@app.get("/pairs")
+def read_pairs(session: SessionDep) -> list[PairPublic]:
+    return [PairPublic.model_validate(pair) for pair in list_pairs(session)]
