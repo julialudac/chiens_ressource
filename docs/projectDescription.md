@@ -83,7 +83,7 @@ Le programme est sous forme de SaaS local.
 ### Méthode 
 - appliquer le clean code et tout ce qui va avec : TDD, SoC, etc dès que c'est possible
 - faire un commit à chaque petite implémentation ajoutée. Demander en cas de doute.
-- Les noms des commit seront de la forme [type de commit] : implémentation. Ils seront faits en anglais. Exemple : "feat: Implement add a new pair". Types de commit possibles: feat, fix, doc, refactor.
+- Les noms des commit seront de la forme [type de commit] : implémentation. Ils seront faits en anglais. Exemple : "feat: Implement add a new pair". Types de commit possibles: feat, fix, docs, refactor, test, chore.
 - documenter des choix techniques quand c'est nécessaire.
 
 ### Stack
