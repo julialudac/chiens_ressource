@@ -21,6 +21,7 @@ On ajoute avec un bouton, et on supprime/modifie en allant sur la carte du binô
 
 
 ## Des attributs pour chaque binôme
+Les 2 premiers sont obligatoires, les autres optionnels.
 - nom de l'humain : string
 - nom du chien : string
 - sexe du chien : F/M
