@@ -42,3 +42,18 @@ class PairBase(SQLModel):
 
 class PairPublic(PairBase):
     id: int
+
+
+class TraitKind(StrEnum):
+    CHARACTER = "character"
+    PROBLEM = "problem"
+
+
+class TraitBase(SQLModel):
+    name: str
+    color: str
+    kind: TraitKind = Field(sa_type=values_enum(TraitKind))
+
+
+class TraitPublic(TraitBase):
+    id: int

@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from sqlmodel import Session, select
 
-from api.models import Pair
+from api.models import Pair, Trait
 
 
 def add_pair(session: Session, pair: Pair) -> Pair:
@@ -14,3 +14,7 @@ def add_pair(session: Session, pair: Pair) -> Pair:
 
 def list_pairs(session: Session) -> Sequence[Pair]:
     return session.exec(select(Pair)).all()
+
+
+def list_traits(session: Session) -> Sequence[Trait]:
+    return session.exec(select(Trait)).all()
