@@ -8,6 +8,12 @@ class DogSex(StrEnum):
     F = "F"
 
 
+class DogSize(StrEnum):
+    SMALL = "small"
+    MEDIUM = "medium"
+    LARGE = "large"
+
+
 class PairBase(SQLModel):
     human_name: str
     dog_name: str
@@ -15,6 +21,7 @@ class PairBase(SQLModel):
     dog_breed: str | None = None
     is_sterilized: bool | None = None
     dog_age: int | None = None
+    dog_size: DogSize | None = None
     phone_number: str | None = None
     city: str | None = None
     has_vehicle: bool | None = None

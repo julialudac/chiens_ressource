@@ -25,6 +25,7 @@ Les 2 premiers sont obligatoires, les autres optionnels.
 - nom de l'humain : string
 - nom du chien : string
 - sexe du chien : F/M
+- taille du chien : petit/moyen/grand
 - stérilisé ? : bool
 - race du chien : string
 - caractère du chien : string[]

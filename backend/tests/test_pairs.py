@@ -10,6 +10,7 @@ FULL_PAIR: dict[str, object] = {
     "dog_breed": "Primitif asiatique croisé berger",
     "is_sterilized": True,
     "dog_age": 9,
+    "dog_size": "medium",
     "phone_number": "",
     "city": "Beynes",
     "has_vehicle": True,
@@ -77,5 +78,11 @@ def test_create_pair_rejects_missing_dog_name(client: TestClient) -> None:
 
 def test_create_pair_rejects_invalid_meeting_date(client: TestClient) -> None:
     response = client.post("/pairs", json={**FULL_PAIR, "met_on": "2026-13-45"})
+
+    assert response.status_code == 422
+
+
+def test_create_pair_rejects_unknown_dog_size(client: TestClient) -> None:
+    response = client.post("/pairs", json={**FULL_PAIR, "dog_size": "honda"})
 
     assert response.status_code == 422
