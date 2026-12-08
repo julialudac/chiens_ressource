@@ -10,7 +10,15 @@ FULL_PAIR: dict[str, object] = {
     "dog_breed": "Primitif asiatique croisé berger",
     "is_sterilized": True,
     "dog_age": 9,
+    "phone_number": "",
+    "city": "Beynes",
+    "has_vehicle": True,
+    "informal_address": True,
+    "met_on": "2022-10-29",
+    "meeting_context": "Thanh bah c'est mon père. Natto est un chien venant de Roumanie qu'on a ramené, mon père le promène parfois",
 }
+
+REQUIRED_FIELDS = {"human_name", "dog_name"}
 
 
 def test_list_pairs_returns_empty_list_when_no_pairs(client: TestClient) -> None:
@@ -51,10 +59,8 @@ def test_create_pair_with_names_only(client: TestClient) -> None:
 
     assert response.status_code == 201
     data = response.json()
-    assert data["dog_sex"] is None
-    assert data["dog_breed"] is None
-    assert data["is_sterilized"] is None
-    assert data["dog_age"] is None
+    for field in FULL_PAIR.keys() - REQUIRED_FIELDS:
+        assert data[field] is None
 
 
 def test_create_pair_rejects_unknown_dog_sex(client: TestClient) -> None:
@@ -65,5 +71,11 @@ def test_create_pair_rejects_unknown_dog_sex(client: TestClient) -> None:
 
 def test_create_pair_rejects_missing_dog_name(client: TestClient) -> None:
     response = client.post("/pairs", json={"human_name": "Thanh"})
+
+    assert response.status_code == 422
+
+
+def test_create_pair_rejects_invalid_meeting_date(client: TestClient) -> None:
+    response = client.post("/pairs", json={**FULL_PAIR, "met_on": "2026-13-45"})
 
     assert response.status_code == 422

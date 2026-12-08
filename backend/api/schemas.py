@@ -1,3 +1,4 @@
+from datetime import date
 from enum import StrEnum
 from sqlmodel import SQLModel
 
@@ -14,6 +15,12 @@ class PairBase(SQLModel):
     dog_breed: str | None = None
     is_sterilized: bool | None = None
     dog_age: int | None = None
+    phone_number: str | None = None
+    city: str | None = None
+    has_vehicle: bool | None = None
+    informal_address: bool | None = None
+    met_on: date | None = None
+    meeting_context: str | None = None
 
 
 class PairPublic(PairBase):
