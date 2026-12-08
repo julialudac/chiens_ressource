@@ -1,6 +1,16 @@
+import sqlalchemy as sa
 from datetime import date
 from enum import StrEnum
-from sqlmodel import SQLModel
+from sqlmodel import Field, SQLModel
+
+
+def values_enum(enum_cls: type[StrEnum]) -> sa.Enum:
+    """Store enum values (e.g. "small") in the database instead of member names (e.g. "SMALL")."""
+
+    def values(_: object) -> list[str]:
+        return [member.value for member in enum_cls]
+
+    return sa.Enum(enum_cls, values_callable=values)
 
 
 class DogSex(StrEnum):
@@ -17,11 +27,11 @@ class DogSize(StrEnum):
 class PairBase(SQLModel):
     human_name: str
     dog_name: str
-    dog_sex: DogSex | None = None
+    dog_sex: DogSex | None = Field(default=None, sa_type=values_enum(DogSex))
     dog_breed: str | None = None
     is_sterilized: bool | None = None
     dog_age: int | None = None
-    dog_size: DogSize | None = None
+    dog_size: DogSize | None = Field(default=None, sa_type=values_enum(DogSize))
     phone_number: str | None = None
     city: str | None = None
     has_vehicle: bool | None = None
