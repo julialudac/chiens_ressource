@@ -70,6 +70,7 @@ Les couleurs générées au hasard peuvent être stockées dans la base de donn�
 - agressif femelles
 - réactif chiens
 - craintif (bleu foncé)
+- hyperattaché
 
 
 ## Plus tard : un chatbot qui permettra diverses actions et des actions successives
