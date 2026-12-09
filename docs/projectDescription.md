@@ -39,6 +39,7 @@ Les 2 premiers sont obligatoires, les autres optionnels.
 - disponibilités ? : string[] // peut être amélioré plus tard
 - plus tard : image du chien qui sera l'image de la carte 
 - tutoiement : bool
+- notes : champ libre de texte où on peut mettre tout ce qu'on veut de précis et spécifique
 Attributs à ordonner dans un ordre pertinent.
 Quand on est sur le dashboard principal qui contient toutes les cartes de binômes, chaque carte a comme titre [nom de l'humain] & [nom du chien], éventuellement une image du chien, puis en-dessous les caractères du chien.
 

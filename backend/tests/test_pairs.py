@@ -17,6 +17,7 @@ FULL_PAIR: dict[str, object] = {
     "informal_address": True,
     "met_on": "2022-10-29",
     "meeting_context": "Thanh bah c'est mon père. Natto est un chien venant de Roumanie qu'on a ramené, mon père le promène parfois",
+    "notes": "Natto est très bien codé et recadre bien les chiens harceleurs. Quand il s'agit d'un recadrage dans une dynamique de groupe, ne pas compter dessus il veut sa tranquillité.",
 }
 
 REQUIRED_FIELDS = {"human_name", "dog_name"}

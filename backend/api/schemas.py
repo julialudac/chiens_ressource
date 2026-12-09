@@ -38,6 +38,7 @@ class PairBase(SQLModel):
     informal_address: bool | None = None
     met_on: date | None = None
     meeting_context: str | None = None
+    notes: str | None = Field(default=None, sa_type=sa.Text)
 
 
 class PairPublic(PairBase):
