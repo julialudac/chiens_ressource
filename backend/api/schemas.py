@@ -41,10 +41,6 @@ class PairBase(SQLModel):
     notes: str | None = Field(default=None, sa_type=sa.Text)
 
 
-class PairPublic(PairBase):
-    id: int
-
-
 class TraitKind(StrEnum):
     CHARACTER = "character"
     PROBLEM = "problem"
@@ -58,3 +54,12 @@ class TraitBase(SQLModel):
 
 class TraitPublic(TraitBase):
     id: int
+
+
+class PairTraitPublic(TraitPublic):
+    note: str | None = None
+
+
+class PairPublic(PairBase):
+    id: int
+    traits: list[PairTraitPublic] = []
