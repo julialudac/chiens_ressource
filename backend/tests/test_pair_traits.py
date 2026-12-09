@@ -1,8 +1,7 @@
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from api.models import Pair
-from api.models import Trait, PairTrait
+from api.models import Pair, PairTrait, Trait
 
 
 def test_list_pairs_returns_empty_traits_for_pair_without_traits(

@@ -1,9 +1,9 @@
+from collections.abc import Generator
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
-
-from collections.abc import Generator
 
 from api.database import get_session
 from api.main import app

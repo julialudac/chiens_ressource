@@ -1,6 +1,7 @@
-import sqlalchemy as sa
 from datetime import date
 from enum import StrEnum
+
+import sqlalchemy as sa
 from sqlmodel import Field, SQLModel
 
 
