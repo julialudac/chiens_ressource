@@ -7,6 +7,8 @@ from collections.abc import Generator
 
 from api.database import get_session
 from api.main import app
+from api.models import Trait
+from api.schemas import TraitKind
 
 
 @pytest.fixture
@@ -26,3 +28,20 @@ def client(session: Session) -> Generator[TestClient, None, None]:
     app.dependency_overrides[get_session] = lambda: session
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def traits(session: Session) -> dict[str, Trait]:
+    traits = {
+        "well_coded": Trait(
+            name="bien codé", color="#1B5E20", kind=TraitKind.CHARACTER
+        ),
+        "dog agressive": Trait(
+            name="agressif chiens",
+            color="#C62828",
+            kind=TraitKind.PROBLEM,
+        ),
+    }
+    session.add_all(traits.values())
+    session.commit()
+    return traits
