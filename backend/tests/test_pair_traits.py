@@ -3,6 +3,8 @@ from sqlmodel import Session
 
 from api.models import Pair, PairTrait, Trait
 
+AGGRESSION_NOTE = "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça"
+
 
 def test_list_pairs_returns_empty_traits_for_pair_without_traits(
     client: TestClient, session: Session
@@ -25,7 +27,7 @@ def test_list_pairs_includes_traits_with_notes(
             PairTrait(
                 pair=pair,
                 trait=traits["dog agressive"],
-                note="il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+                note=AGGRESSION_NOTE,
             ),
         ]
     )
@@ -41,7 +43,7 @@ def test_list_pairs_includes_traits_with_notes(
         (
             "agressif chiens",
             "problem",
-            "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+            AGGRESSION_NOTE,
         ),
     }
 
@@ -56,7 +58,7 @@ def test_create_pair_with_traits_and_notes(
             {"trait_id": traits["well coded"].id},
             {
                 "trait_id": traits["dog agressive"].id,
-                "note": "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+                "note": AGGRESSION_NOTE,
             },
         ],
     }
@@ -67,7 +69,7 @@ def test_create_pair_with_traits_and_notes(
         ("bien codé", None),
         (
             "agressif chiens",
-            "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+            AGGRESSION_NOTE,
         ),
     }
 
@@ -85,6 +87,10 @@ def test_create_pair_rejects_unknown_trait(
     response = client.post("/pairs", json=payload)
 
     assert response.status_code == 422
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "invalid_traits"
+    assert detail["loc"] == ["body", "traits"]
+    assert detail["msg"] == "Unknown trait IDs: [10117]"
     assert client.get("/pairs").json() == []
 
 
@@ -102,4 +108,8 @@ def test_create_pair_rejects_duplicate_trait(
     response = client.post("/pairs", json=payload)
 
     assert response.status_code == 422
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "invalid_traits"
+    assert detail["loc"] == ["body", "traits"]
+    assert detail["msg"] == "Duplicate trait IDs are not allowed."
     assert client.get("/pairs").json() == []

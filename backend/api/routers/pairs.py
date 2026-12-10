@@ -12,7 +12,12 @@ def create_pair(pair_req: PairCreate, session: SessionDep) -> PairPublic:
     try:
         return services.create_pair(session, pair_req)
     except services.InvalidTraitsError as e:
-        raise HTTPException(status_code=422, detail=str(e)) from e
+        raise HTTPException(
+            status_code=422,
+            detail=[
+                {"type": "invalid_traits", "loc": ["body", "traits"], "msg": str(e)}
+            ],
+        ) from e
 
 
 @router.get("")
