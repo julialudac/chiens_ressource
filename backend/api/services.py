@@ -8,7 +8,7 @@ from api.schemas import PairCreate, PairPublic, PairTraitPublic
 
 
 class InvalidTraitsError(Exception):
-    pass
+    """Raised when a pair is created with invalid traits (duplicate or unknown)."""
 
 
 def _to_pair_public(pair: Pair) -> PairPublic:
@@ -42,6 +42,7 @@ def _validate_requested_traits_and_get_them(
 
 
 def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
+    """Add a pair with optional traits and return it as a public schema."""
 
     trait_ids: list[int] = [trait_req.trait_id for trait_req in pair_req.traits]
     traits_by_id = _validate_requested_traits_and_get_them(session, trait_ids)

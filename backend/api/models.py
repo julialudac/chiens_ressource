@@ -5,16 +5,22 @@ from api.schemas import PairBase, TraitBase
 
 
 class Pair(PairBase, table=True):
+    """The `pair` table: one human and their dog."""
+
     id: int | None = Field(default=None, primary_key=True)
     pair_traits: list["PairTrait"] = Relationship(back_populates="pair")
 
 
 class Trait(TraitBase, table=True):
+    """The `trait` table: a reference of traits that are either characters or problems."""
+
     __table_args__ = (UniqueConstraint("name"),)
     id: int | None = Field(default=None, primary_key=True)
 
 
 class PairTrait(SQLModel, table=True):
+    """The `pair_trait` link table: each is a relationship between a pair and a trait."""
+
     __tablename__ = "pair_trait"  # pyright: ignore[reportAssignmentType]
 
     pair_id: int | None = Field(default=None, foreign_key="pair.id", primary_key=True)
