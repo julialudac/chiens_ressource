@@ -21,7 +21,7 @@ def test_list_pairs_includes_traits_with_notes(
     pair = Pair(human_name="Thanh", dog_name="Natto")
     session.add_all(
         [
-            PairTrait(pair=pair, trait=traits["well_coded"]),
+            PairTrait(pair=pair, trait=traits["well coded"]),
             PairTrait(
                 pair=pair,
                 trait=traits["dog agressive"],
@@ -44,3 +44,62 @@ def test_list_pairs_includes_traits_with_notes(
             "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
         ),
     }
+
+
+def test_create_pair_with_traits_and_notes(
+    client: TestClient, traits: dict[str, Trait]
+) -> None:
+    payload: dict[str, object] = {
+        "human_name": "Thanh",
+        "dog_name": "Natto",
+        "traits": [
+            {"trait_id": traits["well coded"].id},
+            {
+                "trait_id": traits["dog agressive"].id,
+                "note": "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+            },
+        ],
+    }
+    response = client.post("/pairs", json=payload)
+
+    assert response.status_code == 201
+    assert {(trait["name"], trait["note"]) for trait in response.json()["traits"]} == {
+        ("bien codé", None),
+        (
+            "agressif chiens",
+            "il n'agresse qu'au contact lorsqu'il y va perpendiculairement, en groupe il ne fait pas ça",
+        ),
+    }
+
+
+def test_create_pair_rejects_unknown_trait(
+    client: TestClient, traits: dict[str, Trait]
+) -> None:
+    payload: dict[str, object] = {
+        "human_name": "Thanh",
+        "dog_name": "Natto",
+        "traits": [
+            {"trait_id": 10117},
+        ],
+    }
+    response = client.post("/pairs", json=payload)
+
+    assert response.status_code == 422
+    assert client.get("/pairs").json() == []
+
+
+def test_create_pair_rejects_duplicate_trait(
+    client: TestClient, traits: dict[str, Trait]
+) -> None:
+    payload: dict[str, object] = {
+        "human_name": "Thanh",
+        "dog_name": "Natto",
+        "traits": [
+            {"trait_id": traits["well coded"].id},
+            {"trait_id": traits["well coded"].id},
+        ],
+    }
+    response = client.post("/pairs", json=payload)
+
+    assert response.status_code == 422
+    assert client.get("/pairs").json() == []

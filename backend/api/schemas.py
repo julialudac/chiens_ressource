@@ -2,6 +2,7 @@ from datetime import date
 from enum import StrEnum
 
 import sqlalchemy as sa
+from pydantic import BaseModel
 from sqlmodel import Field, SQLModel
 
 
@@ -64,3 +65,12 @@ class PairTraitPublic(TraitPublic):
 class PairPublic(PairBase):
     id: int
     traits: list[PairTraitPublic] = []
+
+
+class PairTraitCreate(BaseModel):
+    trait_id: int
+    note: str | None = None
+
+
+class PairCreate(PairBase):
+    traits: list[PairTraitCreate] = []

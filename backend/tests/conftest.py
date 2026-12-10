@@ -33,7 +33,7 @@ def client(session: Session) -> Generator[TestClient, None, None]:
 @pytest.fixture
 def traits(session: Session) -> dict[str, Trait]:
     traits = {
-        "well_coded": Trait(
+        "well coded": Trait(
             name="bien codé", color="#1B5E20", kind=TraitKind.CHARACTER
         ),
         "dog agressive": Trait(

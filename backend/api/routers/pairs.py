@@ -1,9 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
+from api import services
 from api.dependencies import SessionDep
 from api.models import Pair
-from api.repositories import add_pair, list_pairs
-from api.schemas import PairBase, PairPublic, PairTraitPublic
+from api.repositories import list_pairs
+from api.schemas import PairCreate, PairPublic, PairTraitPublic
 
 router = APIRouter(prefix="/pairs", tags=["pairs"])
 
@@ -19,9 +20,12 @@ def to_pair_public(pair: Pair) -> PairPublic:
 
 
 @router.post("", status_code=201)
-def create_pair(pair_in: PairBase, session: SessionDep) -> PairPublic:
-    pair = Pair.model_validate(pair_in)
-    return to_pair_public(add_pair(session, pair))
+def create_pair(pair_in: PairCreate, session: SessionDep) -> PairPublic:
+    try:
+        pair = services.create_pair(session, pair_in)
+    except services.InvalidTraitsError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return pair
 
 
 @router.get("")

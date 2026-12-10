@@ -89,6 +89,7 @@ Le programme est sous forme de SaaS local.
 - faire un commit à chaque petite implémentation ajoutée. Demander en cas de doute.
 - Les noms des commit seront de la forme [type de commit] : implémentation. Ils seront faits en anglais. Exemple : "feat: Implement add a new pair". Types de commit possibles: feat, fix, docs, refactor, test, chore.
 - documenter des choix techniques quand c'est nécessaire.
+- choix d'architecture: Le service reçoit et renvoie des DTO ; les entités ne sortent pas de la couche service ; les routers ne font que la traduction HTTP.
 
 ### Stack
 - backend : FastAPI. Python typé
