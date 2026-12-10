@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from sqlmodel import Session
 
 from api.models import Pair, PairTrait, Trait
-from api.repositories import add_pair, list_traits_by_ids
+from api.repositories import add_pair, list_pairs, list_traits_by_ids
 from api.schemas import PairCreate, PairPublic, PairTraitPublic
 
 
@@ -21,11 +21,11 @@ def _to_pair_public(pair: Pair) -> PairPublic:
     )
 
 
-def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
-
-    # Validate traits
+def _validate_requested_traits_and_get_them(
+    session: Session, trait_ids: list[int]
+) -> dict[int | None, Trait]:
+    """Return the requested traits by id, or raise if a trait is duplicated or unknown."""
     # - no duplicate trait IDs?
-    trait_ids: list[int] = [trait_req.trait_id for trait_req in pair_req.traits]
     if len(trait_ids) > len(set(trait_ids)):
         raise InvalidTraitsError("Duplicate trait IDs are not allowed.")
     # - all trait IDs exist in the database? If not show which ones are invalid
@@ -38,8 +38,14 @@ def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
     unknown_ids = set(trait_ids) - traits_by_id.keys()
     if unknown_ids:
         raise InvalidTraitsError(f"Unknown trait IDs: {sorted(unknown_ids)}")
+    return traits_by_id
 
-    # Save the pair with its trait links
+
+def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
+
+    trait_ids: list[int] = [trait_req.trait_id for trait_req in pair_req.traits]
+    traits_by_id = _validate_requested_traits_and_get_them(session, trait_ids)
+
     pair = Pair(
         **pair_req.model_dump(exclude={"traits"}),
         pair_traits=[
@@ -49,5 +55,8 @@ def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
     )
     pair = add_pair(session, pair)
 
-    # Create the PairPublic object to return
     return _to_pair_public(pair)
+
+
+def read_pairs(session: Session) -> list[PairPublic]:
+    return [_to_pair_public(pair) for pair in list_pairs(session)]
