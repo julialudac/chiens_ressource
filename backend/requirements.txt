@@ -3,3 +3,4 @@ sqlmodel
 pytest
 ruff
 alembic
+paracelsus

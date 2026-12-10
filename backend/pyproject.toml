@@ -1,2 +1,7 @@
 [tool.ruff.lint]
 extend-select = ["I"]
+
+[tool.paracelsus]
+base = "api.models:SQLModel"
+imports = ["api.models"]
+column_sort = "preserve-order"

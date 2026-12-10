@@ -28,8 +28,7 @@ Les 2 premiers sont obligatoires, les autres optionnels.
 - taille du chien : petit/moyen/grand
 - stérilisé ? : bool
 - race du chien : string
-- caractère du chien : string[]
-- problématiques : string[]
+- caractères et problématiques du chien : des traits choisis dans une liste de référence, chacun avec une note facultative propre au chien
 - age du chien ? : number
 - numéro de téléphone : string
 - date de rencontre ? : string
@@ -89,13 +88,53 @@ Le programme est sous forme de SaaS local.
 - faire un commit à chaque petite implémentation ajoutée. Demander en cas de doute.
 - Les noms des commit seront de la forme [type de commit] : implémentation. Ils seront faits en anglais. Exemple : "feat: Implement add a new pair". Types de commit possibles: feat, fix, docs, refactor, test, chore.
 - documenter des choix techniques quand c'est nécessaire.
-- choix d'architecture: Le service reçoit et renvoie des DTO ; les entités ne sortent pas de la couche service ; les routers ne font que la traduction HTTP.
 
 ### Stack
 - backend : FastAPI. Python typé
 - frontend : Typescript + React
-- DB : SQLite. Car le SGBD est meilleur pour gérer les relations. Même si on sacrifie la possibilité de facilement modifier des données à la main sans passer par le logiciel ou des manip techniques. On peut documenter ce choix dans un .md. Quand Docker sera utilisé, on pourra utiliser un Postgre.
+- DB : SQLite. Car le SGBD est meilleur pour gérer les relations. Même si on sacrifie la possibilité de facilement modifier des données à la main sans passer par le logiciel ou des manip techniques. On peut documenter ce choix dans un .md. Quand Docker sera utilisé, on pourra utiliser un PostgreSQL.
 - dans un premier temps sans Docker, dans un 2e temps permettre l'utilisation de Docker
+
+### Organisation du backend
+Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas de la couche service ; les routers ne font que la traduction HTTP.
+- `api/models.py` : les tables (`table=True`).
+- `api/schemas.py` : les formes de l'API. `XBase` regroupe les champs communs (ce n'est pas une table), `XCreate` est le corps d'une requête de création, `XPublic` la réponse.
+- `api/repositories.py` : l'accès à la base, sans logique métier.
+- `api/services.py` : la logique métier ; lève des exceptions métier.
+- `api/routers/` : uniquement la traduction HTTP (codes de statut, erreurs).
+- Le schéma de la base est décrit dans `docs/dataModel.md`.
+
+### Conventions de code
+- Python typé en mode strict (Pylance). On annote au minimum les paramètres et les valeurs de retour.
+- Toute énumération stockée en base passe par `values_enum` (on stocke la valeur, pas le nom du membre).
+- Les textes longs utilisent `sa.Text`.
+- Les erreurs métier renvoient un 422 au même format que les erreurs de validation de FastAPI : `{"detail": [{"type", "loc", "msg"}]}`.
+- Les tests et les exemples n'utilisent que des données fictives ou les miennes, jamais celles de clients.
+
+### Migrations (Alembic)
+- Chaque modification de modèle s'accompagne d'une migration, dans le même commit.
+- Toujours relire une migration générée avant de l'appliquer.
+- Ne jamais modifier une migration déjà appliquée : en créer une nouvelle.
+- Une migration de données n'importe jamais les modèles de l'application (utiliser `sa.table`).
+- Pour annuler une migration : `alembic downgrade -1` **avant** de supprimer son fichier.
+
+### Commandes utiles
+À lancer depuis `backend/`, avec l'environnement virtuel activé.
+
+| Action | Commande |
+|---|---|
+| Lancer le serveur | `fastapi dev api/main.py` |
+| Lancer les tests | `pytest` |
+| Générer une migration | `alembic revision --autogenerate -m "description"` |
+| Appliquer les migrations | `alembic upgrade head` |
+| Vérifier qu'aucune migration ne manque | `alembic check` |
+| Mettre à jour le diagramme des tables | `paracelsus inject ../docs/dataModel.md` |
+| Vérifier le style et les imports | `ruff check .` |
+
+### Avant chaque commit
+- `pytest` passe.
+- Si les modèles ont changé : migration générée, relue et appliquée, `alembic check` sans changement, diagramme régénéré.
+- `ruff check .` ne signale rien.
 
 ## Lien avec des fichiers Excel
 Les données réelles sont stockées dans une base de données SGBD comme vu dans la partie Stack.

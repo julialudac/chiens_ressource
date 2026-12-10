@@ -1,41 +1,46 @@
 # Data model
 
+<!-- The diagram below is generated. Do not edit it by hand.
+     To update it, run from backend/: paracelsus inject ../docs/dataModel.md -->
+<!-- BEGIN_SQLALCHEMY_DOCS -->
 ```mermaid
 erDiagram
-    pair ||--o{ pair_trait : has
-    trait ||--o{ pair_trait : "is used in"
+  pair {
+    VARCHAR human_name
+    VARCHAR dog_name
+    ENUM dog_sex "nullable"
+    VARCHAR dog_breed "nullable"
+    BOOLEAN is_sterilized "nullable"
+    INTEGER dog_age "nullable"
+    ENUM dog_size "nullable"
+    VARCHAR phone_number "nullable"
+    VARCHAR city "nullable"
+    BOOLEAN has_vehicle "nullable"
+    BOOLEAN informal_address "nullable"
+    DATE met_on "nullable"
+    VARCHAR meeting_context "nullable"
+    TEXT notes "nullable"
+    INTEGER id PK
+  }
 
-    pair {
-        int id PK
-        string human_name "required"
-        string dog_name "required"
-        enum dog_sex "M or F"
-        string dog_breed
-        bool is_sterilized
-        int dog_age
-        enum dog_size "small, medium or large"
-        string phone_number
-        string city
-        bool has_vehicle
-        bool informal_address "tutoiement"
-        date met_on
-        string meeting_context
-        text notes
-    }
+  pair_trait {
+    INTEGER pair_id PK,FK
+    INTEGER trait_id PK,FK
+    TEXT note "nullable"
+  }
 
-    trait {
-        int id PK
-        string name UK
-        string color "hex, e.g. #1B5E20"
-        enum kind "character or problem"
-    }
+  trait {
+    VARCHAR name UK
+    VARCHAR color
+    ENUM kind
+    INTEGER id PK
+  }
 
-    pair_trait {
-        int pair_id PK, FK
-        int trait_id PK, FK
-        text note
-    }
+  pair ||--o| pair_trait : pair_id
+  trait ||--o| pair_trait : trait_id
+
 ```
+<!-- END_SQLALCHEMY_DOCS -->
 
 ## Tables
 
