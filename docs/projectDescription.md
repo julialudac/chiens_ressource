@@ -99,10 +99,12 @@ Le programme est sous forme de SaaS local.
 Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas de la couche service ; les routers ne font que la traduction HTTP.
 - `api/models.py` : les tables (`table=True`).
 - `api/schemas.py` : les formes de l'API. `XBase` regroupe les champs communs (ce n'est pas une table), `XCreate` est le corps d'une requête de création, `XPublic` la réponse.
-- `api/repositories.py` : l'accès à la base, sans logique métier.
-- `api/services.py` : la logique métier ; lève des exceptions métier.
+- `api/repositories.py` : l'accès à la base, sans logique métier. Une classe par entité.
+- `api/services.py` : la logique métier ; lève des exceptions métier. Une classe par entité.
+- `api/dependencies.py` : l'assemblage des sessions, repositories et services injectés dans les routes.
 - `api/routers/` : uniquement la traduction HTTP (codes de statut, erreurs).
 - Le schéma de la base est décrit dans `docs/dataModel.md`.
+- Les services et les repositories sont des classes, assemblées dans dependencies.py.
 
 ### Conventions de code
 - Python typé en mode strict (Pylance). On annote au minimum les paramètres et les valeurs de retour.
