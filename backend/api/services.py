@@ -3,8 +3,8 @@ from collections.abc import Sequence
 from sqlmodel import Session
 
 from api.models import Pair, PairTrait, Trait
-from api.repositories import add_pair, list_pairs, list_traits_by_ids
-from api.schemas import PairCreate, PairPublic, PairTraitPublic
+from api.repositories import add_pair, list_pairs, list_traits, list_traits_by_ids
+from api.schemas import PairCreate, PairPublic, PairTraitPublic, TraitPublic
 
 
 class InvalidTraitsError(Exception):
@@ -61,3 +61,7 @@ def create_pair(session: Session, pair_req: PairCreate) -> PairPublic:
 
 def read_pairs(session: Session) -> list[PairPublic]:
     return [_to_pair_public(pair) for pair in list_pairs(session)]
+
+
+def read_traits(session: Session) -> list[TraitPublic]:
+    return [TraitPublic.model_validate(trait) for trait in list_traits(session)]
