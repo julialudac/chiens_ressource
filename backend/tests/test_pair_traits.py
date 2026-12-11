@@ -26,7 +26,7 @@ def test_list_pairs_includes_traits_with_notes(
             PairTrait(pair=pair, trait=traits["well coded"]),
             PairTrait(
                 pair=pair,
-                trait=traits["dog agressive"],
+                trait=traits["dog aggressive"],
                 note=AGGRESSION_NOTE,
             ),
         ]
@@ -57,7 +57,7 @@ def test_create_pair_with_traits_and_notes(
         "traits": [
             {"trait_id": traits["well coded"].id},
             {
-                "trait_id": traits["dog agressive"].id,
+                "trait_id": traits["dog aggressive"].id,
                 "note": AGGRESSION_NOTE,
             },
         ],

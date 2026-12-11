@@ -37,7 +37,7 @@ def traits(session: Session) -> dict[str, Trait]:
         "well coded": Trait(
             name="bien codé", color="#1B5E20", kind=TraitKind.CHARACTER
         ),
-        "dog agressive": Trait(
+        "dog aggressive": Trait(
             name="agressif chiens",
             color="#C62828",
             kind=TraitKind.PROBLEM,
