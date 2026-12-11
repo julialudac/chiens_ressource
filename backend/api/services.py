@@ -9,6 +9,10 @@ class InvalidTraitsError(Exception):
     """Raised when a pair is created with invalid traits (duplicate or unknown)."""
 
 
+class PairNotFoundError(Exception):
+    """Raised when no pair has the requested ID."""
+
+
 def _to_pair_public(pair: Pair) -> PairPublic:
     return PairPublic(
         **pair.model_dump(),
@@ -43,6 +47,12 @@ class PairService:
 
     def list_all(self) -> list[PairPublic]:
         return [_to_pair_public(pair) for pair in self.pair_repository.list_all()]
+
+    def get_by_id(self, pair_id: int) -> PairPublic:
+        pair = self.pair_repository.get_by_id(pair_id)
+        if pair is None:
+            raise PairNotFoundError(f"No pair with ID {pair_id}.")
+        return _to_pair_public(pair)
 
     def _validate_requested_traits_and_get_them(
         self, trait_ids: list[int]

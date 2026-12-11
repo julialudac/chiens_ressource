@@ -87,3 +87,23 @@ def test_create_pair_rejects_unknown_dog_size(client: TestClient) -> None:
     response = client.post("/pairs", json={**FULL_PAIR, "dog_size": "honda"})
 
     assert response.status_code == 422
+
+
+def test_read_pair_returns_the_pair(client: TestClient) -> None:
+    created = client.post(
+        "/pairs", json={"human_name": "Thanh", "dog_name": "Natto"}
+    ).json()
+
+    response = client.get(f"/pairs/{created['id']}")
+
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_read_pair_returns_404_for_unknown_pair(client: TestClient) -> None:
+    response = client.get("/pairs/10117")
+
+    assert response.status_code == 404
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "not_found"
+    assert detail["loc"] == ["path", "pair_id"]

@@ -18,6 +18,9 @@ class PairRepository:
     def list_all(self) -> Sequence[Pair]:
         return self.session.exec(select(Pair)).all()
 
+    def get_by_id(self, pair_id: int) -> Pair | None:
+        return self.session.get(Pair, pair_id)
+
 
 class TraitRepository:
     def __init__(self, session: Session) -> None:
