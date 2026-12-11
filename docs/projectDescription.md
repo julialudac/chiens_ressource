@@ -102,16 +102,23 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 - `api/repositories.py` : l'accès à la base, sans logique métier. Une classe par entité.
 - `api/services.py` : la logique métier ; lève des exceptions métier. Une classe par entité.
 - `api/dependencies.py` : l'assemblage des sessions, repositories et services injectés dans les routes.
-- `api/routers/` : uniquement la traduction HTTP (codes de statut, erreurs).
+- `api/routers/` : uniquement la traduction HTTP (routes, codes de succès). Pas de `try` / `except` : les erreurs sont traduites par les gestionnaires d'exceptions.
+- `api/exception_handlers.py` : traduit chaque exception métier en erreur HTTP, pour toute l'application.
 - Le schéma de la base est décrit dans `docs/dataModel.md`.
-- Les services et les repositories sont des classes, assemblées dans dependencies.py.
+- Les services et les repositories sont des classes, assemblées dans `dependencies.py`.
 
 ### Conventions de code
 - Python typé en mode strict (Pylance). On annote au minimum les paramètres et les valeurs de retour.
 - Toute énumération stockée en base passe par `values_enum` (on stocke la valeur, pas le nom du membre).
 - Les textes longs utilisent `sa.Text`.
-- Les erreurs métier renvoient un 422 au même format que les erreurs de validation de FastAPI : `{"detail": [{"type", "loc", "msg"}]}`.
 - Les tests et les exemples n'utilisent que des données fictives ou les miennes, jamais celles de clients.
+
+### Gestion des erreurs
+- Les services lèvent des exceptions métier, nommées `<Chose><Problème>Error` (ex. `PairNotFoundError`). Elles ne connaissent pas HTTP : jamais d'`HTTPException` dans un service.
+- Les repositories ne lèvent pas d'exception métier : ils renvoient `None` quand ils ne trouvent rien, et c'est le service qui décide si c'est une erreur.
+- Chaque exception métier est associée à un code HTTP dans `api/exception_handlers.py` (404 introuvable, 409 conflit, 422 données invalides).
+- Toutes les erreurs suivent le format des erreurs de validation de FastAPI : `{"detail": [{"type", "loc", "msg"}]}`.
+- On n'attrape une exception que pour la traduire, la gérer réellement ou lui ajouter du contexte (`raise ... from e`). Sinon, on la laisse remonter : une erreur imprévue doit devenir un 500.
 
 ### Ajouter un champ au binôme
 1. Le déclarer dans `PairBase` (`api/schemas.py`).
