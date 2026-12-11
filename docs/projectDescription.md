@@ -130,6 +130,7 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 | Vérifier qu'aucune migration ne manque | `alembic check` |
 | Mettre à jour le diagramme des tables | `paracelsus inject ../docs/dataModel.md` |
 | Vérifier le style et les imports | `ruff check .` |
+| Détecter le code mort | `vulture` |
 
 ### Avant chaque commit
 - `pytest` passe.

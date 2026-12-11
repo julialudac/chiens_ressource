@@ -5,3 +5,8 @@ extend-select = ["I"]
 base = "api.models:SQLModel"
 imports = ["api.models"]
 column_sort = "preserve-order"
+
+[tool.vulture]
+paths = ["api", "tests"]
+exclude = ["api/models.py", "api/schemas.py"]
+ignore_decorators = ["@app.*", "@router.*", "@event.listens_for"]

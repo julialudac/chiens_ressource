@@ -4,3 +4,4 @@ pytest
 ruff
 alembic
 paracelsus
+vulture
