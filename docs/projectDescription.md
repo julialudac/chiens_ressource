@@ -113,6 +113,13 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 - Les erreurs métier renvoient un 422 au même format que les erreurs de validation de FastAPI : `{"detail": [{"type", "loc", "msg"}]}`.
 - Les tests et les exemples n'utilisent que des données fictives ou les miennes, jamais celles de clients.
 
+### Ajouter un champ au binôme
+1. Le déclarer dans `PairBase` (`api/schemas.py`).
+2. Le reporter dans `PairUpdate`, en facultatif (`| None = None`).
+3. L'ajouter à `FULL_PAIR` dans les tests de création.
+4. Générer, relire et appliquer la migration, puis vérifier avec `alembic check`.
+5. Régénérer le diagramme : `paracelsus inject ../docs/dataModel.md`.
+
 ### Migrations (Alembic)
 - Chaque modification de modèle s'accompagne d'une migration, dans le même commit.
 - Toujours relire une migration générée avant de l'appliquer.

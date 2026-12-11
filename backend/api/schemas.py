@@ -2,7 +2,7 @@ from datetime import date
 from enum import StrEnum
 
 import sqlalchemy as sa
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlmodel import Field, SQLModel
 
 
@@ -27,7 +27,10 @@ class DogSize(StrEnum):
 
 
 class PairBase(SQLModel):
-    """Fields shared by the pair table and the pair API schemas. Not a table itself."""
+    """Fields shared by the pair table and the pair API schemas. Not a table itself.
+
+    When adding a field here, also add it to PairUpdate, which lists the same
+    fields as optional so they can be changed by PATCH."""
 
     human_name: str
     dog_name: str
@@ -107,3 +110,36 @@ class PairCreate(PairBase):
     """
 
     traits: list[PairTraitCreate] = []
+
+
+class PairUpdate(BaseModel):
+    """Request body to partially update a pair: only the fields sent are changed.
+
+    Send a field with null to clear it. human_name and dog_name can be changed but not cleared.
+    The fields mirror PairBase, all optional: they are listed again because inheriting
+    from PairBase would keep human_name and dog_name required.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    human_name: str | None = None
+    dog_name: str | None = None
+    dog_sex: DogSex | None = None
+    dog_breed: str | None = None
+    is_sterilized: bool | None = None
+    dog_age: int | None = None
+    dog_size: DogSize | None = None
+    phone_number: str | None = None
+    city: str | None = None
+    has_vehicle: bool | None = None
+    informal_address: bool | None = None
+    met_on: date | None = None
+    meeting_context: str | None = None
+    notes: str | None = None
+
+    @field_validator("human_name", "dog_name")
+    @classmethod
+    def _reject_null_names(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("This field is required and cannot be cleared.")
+        return value

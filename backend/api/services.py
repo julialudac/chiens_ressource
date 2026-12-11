@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from api.models import Pair, PairTrait, Trait
 from api.repositories import PairRepository, TraitRepository
-from api.schemas import PairCreate, PairPublic, PairTraitPublic, TraitPublic
+from api.schemas import PairCreate, PairPublic, PairTraitPublic, PairUpdate, TraitPublic
 
 
 class InvalidTraitsError(Exception):
@@ -49,10 +49,19 @@ class PairService:
         return [_to_pair_public(pair) for pair in self.pair_repository.list_all()]
 
     def get_by_id(self, pair_id: int) -> PairPublic:
+        return _to_pair_public(self._get_existing_pair(pair_id))
+
+    def update(self, pair_id: int, pair_req: PairUpdate) -> PairPublic:
+        """Change only the fields sent in the request and return the updated pair."""
+        pair = self._get_existing_pair(pair_id)
+        pair.sqlmodel_update(pair_req.model_dump(exclude_unset=True))
+        return _to_pair_public(self.pair_repository.save(pair))
+
+    def _get_existing_pair(self, pair_id: int) -> Pair:
         pair = self.pair_repository.get_by_id(pair_id)
         if pair is None:
             raise PairNotFoundError(f"No pair with ID {pair_id}.")
-        return _to_pair_public(pair)
+        return pair
 
     def _validate_requested_traits_and_get_them(
         self, trait_ids: list[int]

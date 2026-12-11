@@ -46,3 +46,12 @@ def traits(session: Session) -> dict[str, Trait]:
     session.add_all(traits.values())
     session.commit()
     return traits
+
+
+@pytest.fixture
+def existing_pair(client: TestClient) -> dict[str, object]:
+    """A pair created through the API, as returned by POST /pairs."""
+    response = client.post(
+        "/pairs", json={"human_name": "Thanh", "dog_name": "Natto", "city": "Beynes"}
+    )
+    return response.json()
