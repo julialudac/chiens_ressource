@@ -43,7 +43,7 @@ class PairService:
                 for trait_req in pair_req.traits
             ],
         )
-        return _to_pair_public(self.pair_repository.add(pair))
+        return _to_pair_public(self.pair_repository.save(pair))
 
     def list_all(self) -> list[PairPublic]:
         return [_to_pair_public(pair) for pair in self.pair_repository.list_all()]

@@ -9,7 +9,7 @@ class PairRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def add(self, pair: Pair) -> Pair:
+    def save(self, pair: Pair) -> Pair:
         self.session.add(pair)
         self.session.commit()
         self.session.refresh(pair)
