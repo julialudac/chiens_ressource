@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine
 from sqlmodel.pool import StaticPool
 
-from api.database import get_session
+from api.database import enable_sqlite_foreign_keys, get_session
 from api.main import app
 from api.models import Trait
 from api.schemas import TraitKind
@@ -18,6 +18,7 @@ def session() -> Generator[Session, None, None]:
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+    enable_sqlite_foreign_keys(engine)
     SQLModel.metadata.create_all(engine)
     with Session(engine) as session:
         yield session
