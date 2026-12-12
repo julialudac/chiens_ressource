@@ -122,10 +122,17 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 
 ### Ajouter un champ au binôme
 1. Le déclarer dans `PairBase` (`api/schemas.py`).
-2. Le reporter dans `PairUpdate`, en facultatif (`| None = None`).
+2. Le reporter dans `PairUpdate`, en facultatif (`| None = None`). Le test `test_pair_update_has_the_same_fields_as_pair_create` le vérifie.
 3. L'ajouter à `FULL_PAIR` dans les tests de création.
 4. Générer, relire et appliquer la migration, puis vérifier avec `alembic check`.
 5. Régénérer le diagramme : `paracelsus inject ../docs/dataModel.md`.
+
+### Modification partielle (PATCH)
+- Un champ absent de la requête n'est pas modifié.
+- Un champ envoyé à `null` est effacé, sauf `human_name` et `dog_name`, qui ne peuvent pas être vidés.
+- `traits`, s'il est envoyé, remplace tous les traits du binôme, notes comprises. `[]` retire tous les traits ; `null` est refusé, pour que la suppression soit toujours explicite.
+- Un champ inconnu est refusé (422), et rien n'est modifié.
+- Le service valide tout (y compris les traits) avant de modifier quoi que ce soit.
 
 ### Migrations (Alembic)
 - Chaque modification de modèle s'accompagne d'une migration, dans le même commit.

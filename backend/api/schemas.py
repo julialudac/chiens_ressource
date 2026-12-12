@@ -136,10 +136,25 @@ class PairUpdate(BaseModel):
     met_on: date | None = None
     meeting_context: str | None = None
     notes: str | None = None
+    traits: list[PairTraitCreate] | None = None
 
     @field_validator("human_name", "dog_name")
     @classmethod
     def _reject_null_names(cls, value: str | None) -> str:
         if value is None:
             raise ValueError("This field is required and cannot be cleared.")
+        return value
+
+    @field_validator("traits")
+    @classmethod
+    def _reject_null_traits(
+        cls, value: list[PairTraitCreate] | None
+    ) -> list[PairTraitCreate]:
+        """Forbid traits sent as null, so that removing all traits is always explicit.
+
+        None is only the default for "traits not sent" (keep the current ones).
+        To remove all traits, send an empty list."""
+
+        if value is None:
+            raise ValueError("Send an empty list to remove all traits.")
         return value
