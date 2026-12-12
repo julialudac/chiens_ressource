@@ -8,7 +8,9 @@ class Pair(PairBase, table=True):
     """The `pair` table: one human and their dog."""
 
     id: int | None = Field(default=None, primary_key=True)
-    pair_traits: list["PairTrait"] = Relationship(back_populates="pair")
+    pair_traits: list["PairTrait"] = Relationship(
+        back_populates="pair", cascade_delete=True
+    )
 
 
 class Trait(TraitBase, table=True):

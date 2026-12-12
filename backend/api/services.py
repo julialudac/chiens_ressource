@@ -57,6 +57,11 @@ class PairService:
         pair.sqlmodel_update(pair_req.model_dump(exclude_unset=True))
         return _to_pair_public(self.pair_repository.save(pair))
 
+    def delete(self, pair_id: int) -> None:
+        """Delete the pair and its trait links, but keep the traits themselves."""
+        pair = self._get_existing_pair(pair_id)
+        self.pair_repository.delete(pair)
+
     def _get_existing_pair(self, pair_id: int) -> Pair:
         pair = self.pair_repository.get_by_id(pair_id)
         if pair is None:

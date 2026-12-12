@@ -29,3 +29,8 @@ def update_pair(
     pair_id: int, pair_req: PairUpdate, pair_service: PairServiceDep
 ) -> PairPublic:
     return pair_service.update(pair_id, pair_req)
+
+
+@router.delete("/{pair_id}", status_code=204)
+def delete_pair(pair_id: int, pair_service: PairServiceDep) -> None:
+    pair_service.delete(pair_id)

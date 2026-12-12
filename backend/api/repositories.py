@@ -10,6 +10,7 @@ class PairRepository:
         self.session = session
 
     def save(self, pair: Pair) -> Pair:
+        """Insert a new pair or save the changes made to an existing one, with its trait links."""
         self.session.add(pair)
         self.session.commit()
         self.session.refresh(pair)
@@ -20,6 +21,10 @@ class PairRepository:
 
     def get_by_id(self, pair_id: int) -> Pair | None:
         return self.session.get(Pair, pair_id)
+
+    def delete(self, pair: Pair) -> None:
+        self.session.delete(pair)
+        self.session.commit()
 
 
 class TraitRepository:
