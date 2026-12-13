@@ -119,6 +119,7 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 - Chaque exception métier est associée à un code HTTP dans `api/exception_handlers.py` (404 introuvable, 409 conflit, 422 données invalides).
 - Toutes les erreurs suivent le format des erreurs de validation de FastAPI : `{"detail": [{"type", "loc", "msg"}]}`.
 - On n'attrape une exception que pour la traduire, la gérer réellement ou lui ajouter du contexte (`raise ... from e`). Sinon, on la laisse remonter : une erreur imprévue doit devenir un 500.
+- Les schémas de requête refusent les champs inconnus (`extra="forbid"`).
 
 ### Ajouter un champ au binôme
 1. Le déclarer dans `PairBase` (`api/schemas.py`).

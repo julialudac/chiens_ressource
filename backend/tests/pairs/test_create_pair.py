@@ -61,3 +61,15 @@ def test_create_pair_rejects_unknown_dog_size(client: TestClient) -> None:
     response = client.post("/pairs", json={**FULL_PAIR, "dog_size": "honda"})
 
     assert response.status_code == 422
+
+
+def test_create_pair_rejects_unknown_field(client: TestClient) -> None:
+    response = client.post(
+        "/pairs", json={"human_name": "Thanh", "dog_name": "Natto", "dog_agee": 9}
+    )
+
+    assert response.status_code == 422
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "extra_forbidden"
+    assert detail["loc"] == ["body", "dog_agee"]
+    assert client.get("/pairs").json() == []

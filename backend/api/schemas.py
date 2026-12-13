@@ -109,6 +109,8 @@ class PairCreate(PairBase):
          "traits": [{"trait_id": 11, "note": "il recadre bien les chiens harceleurs"}]}
     """
 
+    model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportAssignmentType]
+
     traits: list[PairTraitCreate] = []
 
 
