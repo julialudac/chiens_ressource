@@ -35,7 +35,7 @@ Les 2 premiers sont obligatoires, les autres optionnels.
 - contexte de rencontre ? : string
 - ville : string
 - véhiculé : bool
-- disponibilités ? : string[] // peut être amélioré plus tard
+- disponibilités : des créneaux hebdomadaires, chacun composé d'un jour et d'un moment de la journée (matin, après-midi ou soir). Les nuances (vacances, exceptions) vont dans les notes.
 - plus tard : image du chien qui sera l'image de la carte 
 - tutoiement : bool
 - notes : champ libre de texte où on peut mettre tout ce qu'on veut de précis et spécifique
@@ -112,6 +112,7 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 - Toute énumération stockée en base passe par `values_enum` (on stocke la valeur, pas le nom du membre).
 - Les textes longs utilisent `sa.Text`.
 - Les tests et les exemples n'utilisent que des données fictives ou les miennes, jamais celles de clients.
+- Tables that only exist through a pair (`pair_trait`, `availability`) have no `id` of their own: their primary key is made of the pair's ID and the columns that identify the row. They are deleted with their pair (cascade).
 
 ### Gestion des erreurs
 - Les services lèvent des exceptions métier, nommées `<Chose><Problème>Error` (ex. `PairNotFoundError`). Elles ne connaissent pas HTTP : jamais d'`HTTPException` dans un service.
@@ -131,7 +132,7 @@ Principe : le service reçoit et renvoie des DTO ; les entités ne sortent pas d
 ### Modification partielle (PATCH)
 - Un champ absent de la requête n'est pas modifié.
 - Un champ envoyé à `null` est effacé, sauf `human_name` et `dog_name`, qui ne peuvent pas être vidés.
-- `traits`, s'il est envoyé, remplace tous les traits du binôme, notes comprises. `[]` retire tous les traits ; `null` est refusé, pour que la suppression soit toujours explicite.
+- `traits` et `availabilities`, s'ils sont envoyés, remplacent tous les éléments actuels. `[]` les retire tous ; `null` est refusé, pour que la suppression soit toujours explicite. Un créneau en double est refusé.
 - Un champ inconnu est refusé (422), et rien n'est modifié.
 - Le service valide tout (y compris les traits) avant de modifier quoi que ce soit.
 

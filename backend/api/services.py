@@ -1,8 +1,9 @@
 from collections.abc import Sequence
 
-from api.models import Pair, PairTrait, Trait
+from api.models import Availability, Pair, PairTrait, Trait
 from api.repositories import PairRepository, TraitRepository
 from api.schemas import (
+    AvailabilityBase,
     PairCreate,
     PairPublic,
     PairTraitCreate,
@@ -27,6 +28,9 @@ def _to_pair_public(pair: Pair) -> PairPublic:
             PairTraitPublic(**pair_trait.trait.model_dump(), note=pair_trait.note)
             for pair_trait in pair.pair_traits
         ],
+        availabilities=[
+            AvailabilityBase.model_validate(slot) for slot in pair.availabilities
+        ],
     )
 
 
@@ -38,10 +42,11 @@ class PairService:
         self.trait_repository = trait_repository
 
     def create(self, pair_req: PairCreate) -> PairPublic:
-        """Add a pair with optional traits and return it as a public schema."""
+        """Add a pair with optional traits and availabilities and return it as a public schema."""
         pair = Pair(
-            **pair_req.model_dump(exclude={"traits"}),
+            **pair_req.model_dump(exclude={"traits", "availabilities"}),
             pair_traits=self._build_pair_traits(pair_req.traits),
+            availabilities=self._build_availabilities(pair_req.availabilities),
         )
         return _to_pair_public(self.pair_repository.save(pair))
 
@@ -54,21 +59,25 @@ class PairService:
     def update(self, pair_id: int, pair_req: PairUpdate) -> PairPublic:
         """Change only the fields sent in the request and return the updated pair.
 
-        If traits are sent, they replace all the current traits of the pair.
+        If traits or availabilities are sent, they replace the current ones.
+        Everything is checked before the pair is changed.
         """
         pair = self._get_existing_pair(pair_id)
-        new_pair_traits: list[PairTrait] | None = (
-            None
-            if pair_req.traits is None
-            else self._build_pair_traits(pair_req.traits)
+        new_pair_traits = (
+            self._build_pair_traits(pair_req.traits)
+            if pair_req.traits is not None
+            else None
         )
 
         pair.sqlmodel_update(
-            pair_req.model_dump(exclude_unset=True, exclude={"traits"})
+            pair_req.model_dump(
+                exclude_unset=True, exclude={"traits", "availabilities"}
+            )
         )
-
         if new_pair_traits is not None:
             pair.pair_traits = new_pair_traits
+        if pair_req.availabilities is not None:
+            pair.availabilities = self._build_availabilities(pair_req.availabilities)
         return _to_pair_public(self.pair_repository.save(pair))
 
     def delete(self, pair_id: int) -> None:
@@ -108,6 +117,16 @@ class PairService:
         return [
             PairTrait(trait=traits_by_id[trait_req.trait_id], note=trait_req.note)
             for trait_req in traits_req
+        ]
+
+    @staticmethod
+    def _build_availabilities(
+        availabilities_req: list[AvailabilityBase],
+    ) -> list[Availability]:
+        """Build the availability rows to attach to a pair (already validated by the schema)."""
+        return [
+            Availability(day=avail_req.day, period=avail_req.period)
+            for avail_req in availabilities_req
         ]
 
 

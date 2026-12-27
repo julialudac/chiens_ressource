@@ -5,6 +5,12 @@
 <!-- BEGIN_SQLALCHEMY_DOCS -->
 ```mermaid
 erDiagram
+  availability {
+    INTEGER pair_id PK,FK
+    ENUM day PK
+    ENUM period PK
+  }
+
   pair {
     VARCHAR human_name
     VARCHAR dog_name
@@ -36,6 +42,7 @@ erDiagram
     INTEGER id PK
   }
 
+  pair ||--o| availability : pair_id
   pair ||--o| pair_trait : pair_id
   trait ||--o| pair_trait : trait_id
 
@@ -47,6 +54,7 @@ erDiagram
 - **pair**: one human and their dog. Only `human_name` and `dog_name` are required.
 - **trait**: a shared reference list of characters and problems, seeded by a migration. Each name is unique.
 - **pair_trait**: links a pair to its traits. The composite primary key prevents the same trait twice on a pair. `note` describes how the trait shows in this particular dog.
+- **availability**: the weekly time slots when a pair is usually available, as a day and a period of the day (morning, afternoon or evening). The composite primary key prevents the same slot twice for a pair.
 
 ## Conventions
 

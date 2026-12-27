@@ -1,7 +1,7 @@
 import sqlalchemy as sa
 from sqlmodel import Field, Relationship, SQLModel, UniqueConstraint
 
-from api.schemas import PairBase, TraitBase
+from api.schemas import DayPeriod, PairBase, TraitBase, Weekday, values_enum
 
 
 class Pair(PairBase, table=True):
@@ -9,6 +9,9 @@ class Pair(PairBase, table=True):
 
     id: int | None = Field(default=None, primary_key=True)
     pair_traits: list["PairTrait"] = Relationship(
+        back_populates="pair", cascade_delete=True
+    )
+    availabilities: list["Availability"] = Relationship(
         back_populates="pair", cascade_delete=True
     )
 
@@ -31,3 +34,13 @@ class PairTrait(SQLModel, table=True):
 
     pair: Pair = Relationship(back_populates="pair_traits")
     trait: Trait = Relationship()
+
+
+class Availability(SQLModel, table=True):
+    """The `availability` table: the weekly time slots when a pair is usually available."""
+
+    pair_id: int | None = Field(default=None, foreign_key="pair.id", primary_key=True)
+    day: Weekday = Field(sa_type=values_enum(Weekday), primary_key=True)
+    period: DayPeriod = Field(sa_type=values_enum(DayPeriod), primary_key=True)
+
+    pair: Pair = Relationship(back_populates="availabilities")

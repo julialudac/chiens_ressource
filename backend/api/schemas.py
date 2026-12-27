@@ -89,11 +89,40 @@ class PairTraitPublic(TraitPublic):
     )
 
 
+class Weekday(StrEnum):
+    MONDAY = "monday"
+    TUESDAY = "tuesday"
+    WEDNESDAY = "wednesday"
+    THURSDAY = "thursday"
+    FRIDAY = "friday"
+    SATURDAY = "saturday"
+    SUNDAY = "sunday"
+
+
+class DayPeriod(StrEnum):
+    MORNING = "morning"
+    AFTERNOON = "afternoon"
+    EVENING = "evening"
+
+
+class AvailabilityBase(SQLModel):
+    """A weekly time slot when a pair is usually available."""
+
+    day: Weekday = Field(sa_type=values_enum(Weekday))
+    period: DayPeriod = Field(sa_type=values_enum(DayPeriod))
+
+
+def _check_no_duplicate_slots(slots: list[AvailabilityBase]) -> None:
+    if len(slots) > len({(slot.day, slot.period) for slot in slots}):
+        raise ValueError("The same availability slot is listed more than once.")
+
+
 class PairPublic(PairBase):
     """A pair as returned by the API, with its traits flattened (trait fields + note)."""
 
     id: int = Field(schema_extra={"examples": [11]})
     traits: list[PairTraitPublic] = []
+    availabilities: list[AvailabilityBase] = []
 
 
 class PairTraitCreate(BaseModel):
@@ -112,6 +141,15 @@ class PairCreate(PairBase):
     model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportAssignmentType]
 
     traits: list[PairTraitCreate] = []
+    availabilities: list[AvailabilityBase] = []
+
+    @field_validator("availabilities")
+    @classmethod
+    def _reject_duplicate_availabilities(
+        cls, value: list[AvailabilityBase]
+    ) -> list[AvailabilityBase]:
+        _check_no_duplicate_slots(value)
+        return value
 
 
 class PairUpdate(BaseModel):
@@ -139,6 +177,7 @@ class PairUpdate(BaseModel):
     meeting_context: str | None = None
     notes: str | None = None
     traits: list[PairTraitCreate] | None = None
+    availabilities: list[AvailabilityBase] | None = None
 
     @field_validator("human_name", "dog_name")
     @classmethod
@@ -159,4 +198,15 @@ class PairUpdate(BaseModel):
 
         if value is None:
             raise ValueError("Send an empty list to remove all traits.")
+        return value
+
+    @field_validator("availabilities")
+    @classmethod
+    def _check_availabilities(
+        cls, value: list[AvailabilityBase] | None
+    ) -> list[AvailabilityBase]:
+        """Forbid null (send an empty list to remove all slots) and duplicate slots."""
+        if value is None:
+            raise ValueError("Send an empty list to remove all availabilities.")
+        _check_no_duplicate_slots(value)
         return value
