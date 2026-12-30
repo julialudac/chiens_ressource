@@ -12,3 +12,7 @@ column_sort = "preserve-order"
 paths = ["api", "tests"]
 exclude = ["api/models.py", "api/schemas.py"]
 ignore_decorators = ["@app.*", "@router.*", "@event.listens_for"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]      # ajoute backend/ à sys.path, pour importer api et tests
+testpaths = ["tests"]   # dossier des tests quand on lance `pytest` sans argument depuis backend/
