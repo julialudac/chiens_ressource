@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from api.models import Trait
+from tests.helpers import as_set
 from tests.pairs.pair_traits.notes import AGGRESSION_NOTE
 
 
@@ -21,7 +22,7 @@ def test_create_pair_with_traits_and_notes(
     response = client.post("/pairs", json=payload)
 
     assert response.status_code == 201
-    assert {(trait["name"], trait["note"]) for trait in response.json()["traits"]} == {
+    assert as_set(response.json()["traits"], "name", "note") == {
         ("bien codé", None),
         (
             "agressif chiens",

@@ -3,6 +3,7 @@ from sqlmodel import Session
 
 from api.models import Trait
 from api.schemas import TraitKind
+from tests.helpers import as_set
 
 
 def test_list_traits_returns_empty_list_when_no_traits(client: TestClient) -> None:
@@ -25,7 +26,7 @@ def test_list_traits_returns_all_traits(client: TestClient, session: Session) ->
 
     assert response.status_code == 200
     data = response.json()
-    assert {(trait["name"], trait["color"], trait["kind"]) for trait in data} == {
+    assert as_set(data, "name", "color", "kind") == {
         ("sociable", "#2E7D32", "character"),
         ("réactif", "#C62828", "problem"),
     }

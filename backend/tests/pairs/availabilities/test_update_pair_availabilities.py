@@ -1,9 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-
-def _as_set(slots: list[dict[str, str]]) -> set[tuple[str, str]]:
-    return {(slot["day"], slot["period"]) for slot in slots}
+from tests.helpers import as_set
 
 
 @pytest.fixture
@@ -27,9 +25,13 @@ def test_update_pair_replaces_its_availabilities(
     )
 
     assert response.status_code == 200
-    assert _as_set(response.json()["availabilities"]) == _as_set(new_slots)
+    assert as_set(response.json()["availabilities"], "day", "period") == as_set(
+        new_slots, "day", "period"
+    )
     saved = client.get(f"/pairs/{available_pair['id']}").json()
-    assert _as_set(saved["availabilities"]) == _as_set(new_slots)
+    assert as_set(saved["availabilities"], "day", "period") == as_set(
+        new_slots, "day", "period"
+    )
 
 
 def test_update_pair_keeps_a_slot_sent_again(
@@ -45,7 +47,9 @@ def test_update_pair_keeps_a_slot_sent_again(
     )
 
     assert response.status_code == 200
-    assert _as_set(response.json()["availabilities"]) == _as_set(slots)
+    assert as_set(response.json()["availabilities"], "day", "period") == as_set(
+        slots, "day", "period"
+    )
 
 
 def test_update_pair_removes_all_availabilities_with_an_empty_list(

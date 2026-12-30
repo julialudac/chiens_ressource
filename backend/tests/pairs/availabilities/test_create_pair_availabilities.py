@@ -1,13 +1,11 @@
 from fastapi.testclient import TestClient
 
+from tests.helpers import as_set
+
 SLOTS: list[dict[str, str]] = [
     {"day": "wednesday", "period": "afternoon"},
     {"day": "saturday", "period": "morning"},
 ]
-
-
-def _as_set(slots: list[dict[str, str]]) -> set[tuple[str, str]]:
-    return {(slot["day"], slot["period"]) for slot in slots}
 
 
 def test_create_pair_with_availabilities(client: TestClient) -> None:
@@ -20,9 +18,13 @@ def test_create_pair_with_availabilities(client: TestClient) -> None:
     response = client.post("/pairs", json=payload)
 
     assert response.status_code == 201
-    assert _as_set(response.json()["availabilities"]) == _as_set(SLOTS)
+    assert as_set(response.json()["availabilities"], "day", "period") == as_set(
+        SLOTS, "day", "period"
+    )
     saved = client.get(f"/pairs/{response.json()['id']}").json()
-    assert _as_set(saved["availabilities"]) == _as_set(SLOTS)
+    assert as_set(saved["availabilities"], "day", "period") == as_set(
+        SLOTS, "day", "period"
+    )
 
 
 def test_create_pair_without_availabilities(client: TestClient) -> None:

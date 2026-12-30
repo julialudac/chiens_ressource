@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from api.models import Pair, PairTrait, Trait
+from tests.helpers import as_set
 from tests.pairs.pair_traits.notes import AGGRESSION_NOTE
 
 
@@ -37,7 +38,7 @@ def test_list_pairs_includes_traits_with_notes(
     assert response.status_code == 200
     returned_traits = response.json()[0]["traits"]
     assert len(returned_traits) == 2
-    assert {(res["name"], res["kind"], res["note"]) for res in returned_traits} == {
+    assert as_set(returned_traits, "name", "kind", "note") == {
         ("bien codé", "character", None),
         (
             "agressif chiens",

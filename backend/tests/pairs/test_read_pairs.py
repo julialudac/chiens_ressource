@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from api.models import Pair
+from tests.helpers import as_set
 
 
 def test_list_pairs_returns_empty_list_when_no_pairs(client: TestClient) -> None:
@@ -21,7 +22,7 @@ def test_list_pairs_returns_all_pairs(client: TestClient, session: Session) -> N
     assert response.status_code == 200
     data = response.json()
     assert len(data) == 2
-    assert {(pair["human_name"], pair["dog_name"]) for pair in data} == {
+    assert as_set(data, "human_name", "dog_name") == {
         ("Thanh", "Natto"),
         ("Marc", "Tiya"),
     }
