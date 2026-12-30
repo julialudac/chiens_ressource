@@ -70,3 +70,21 @@ def test_create_pair_rejects_duplicate_trait(
     assert detail["loc"] == ["body", "traits"]
     assert detail["msg"] == "Duplicate trait IDs are not allowed."
     assert client.get("/pairs").json() == []
+
+
+def test_create_pair_rejects_unknown_field_in_trait(
+    client: TestClient, traits: dict[str, Trait]
+) -> None:
+    payload: dict[str, object] = {
+        "human_name": "Thanh",
+        "dog_name": "Natto",
+        "traits": [{"trait_id": traits["well coded"].id, "nots": AGGRESSION_NOTE}],
+    }
+
+    response = client.post("/pairs", json=payload)
+
+    assert response.status_code == 422
+    detail = response.json()["detail"][0]
+    assert detail["type"] == "extra_forbidden"
+    assert detail["loc"] == ["body", "traits", 0, "nots"]
+    assert client.get("/pairs").json() == []

@@ -108,6 +108,8 @@ class DayPeriod(StrEnum):
 class AvailabilityBase(SQLModel):
     """A weekly time slot when a pair is usually available."""
 
+    model_config = ConfigDict(extra="forbid")  # pyright: ignore[reportAssignmentType]
+
     day: Weekday = Field(sa_type=values_enum(Weekday))
     period: DayPeriod = Field(sa_type=values_enum(DayPeriod))
 
@@ -126,6 +128,7 @@ class PairPublic(PairBase):
 
 
 class PairTraitCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     trait_id: int
     note: str | None = None
 
